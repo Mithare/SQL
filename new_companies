@@ -1,0 +1,23 @@
+write a query to print the company_code, founder name, total number of lead managers, total number of senior managers, total number of managers, and total number of employees. Order your output by ascending company_code.
+
+Note:
+The tables may contain duplicate records.
+The company_code is string, so the sorting should not be numeric. For example, if the company_codes are C1, C2, and C10, then the ascending company_codes will be C1, C10, and C2.
+
+
+select a.company_code, a.founder, 
+count(distinct b.lead_manager_code) as lm_cnt, 
+count(distinct c.senior_manager_code) as sm_cnt, 
+count(distinct d.manager_code) as m_cnt,
+count(distinct e.employee_code) as e_cnt
+from company as a 
+join lead_manager as b on 
+  a.company_code = b.company_code
+join Senior_Manager as c on 
+  b.company_code = c.company_code
+join manager as d on 
+  c.company_code = d.company_code
+join employee as e on 
+  d.company_code = e.company_code
+group by a.company_code, a.founder
+order by a.company_code asc;
