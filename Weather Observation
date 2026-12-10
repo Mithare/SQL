@@ -1,0 +1,13 @@
+Query the median of the Northern Latitudes (LAT_N) from STATION and round your answer to  decimal places.
+
+
+
+with cte as (
+    select id, lat_n,
+    row_number() over(order by lat_n asc) as new_id
+    from station
+)
+
+select round(lat_n, 4)
+from cte 
+where new_id in (ceil((select count(*) + 1 from station) / 2), floor((select count(*) + 1 from station) / 2))
