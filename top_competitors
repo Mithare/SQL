@@ -1,0 +1,29 @@
+ Write a query to print the respective hacker_id and name of hackers who achieved full scores for more than one challenge. Order your output in descending order by the total number of challenges in which the hacker earned a full score. If more than one hacker received full scores in same number of challenges, then sort them by ascending hacker_id.
+
+
+--SOLUTION
+
+with cte as (
+    select c.challenge_id, c.difficulty_level, d.score 
+    from challenges as c
+    join difficulty as d on c.difficulty_level = d.difficulty_level 
+)
+
+,df as (
+    select s.hacker_id, s.challenge_id, s.score
+    from submissions as s
+    join cte on cte.challenge_id = s.challenge_id 
+    where cte.score = s.score 
+)
+
+,df1 as (
+    select hacker_id, count(distinct challenge_id) as tot_challenges
+    from df 
+    group by 1
+    having count(distinct challenge_id) > 1
+)
+
+select df1.hacker_id as hacker_id, h.name
+from df1
+join hackers as h on df1.hacker_id = h.hacker_id
+order by df1.tot_challenges desc, df1.hacker_id asc;
