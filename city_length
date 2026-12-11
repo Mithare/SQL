@@ -1,0 +1,17 @@
+Query the two cities in STATION with the shortest and longest CITY names, as well as their respective lengths (i.e.: number of characters in the name). If there is more than one smallest or largest city, choose the one that comes first when ordered alphabetically.
+
+--SOLUTION
+
+(select city, length(city) as min_len 
+from station
+group by city
+order by min_len asc, city asc
+limit 1)
+
+union all 
+
+(select city, length(city) as max_len 
+from station
+group by city
+order by max_len desc, city asc
+limit 1)
