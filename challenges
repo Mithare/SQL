@@ -1,0 +1,28 @@
+Write a query to print the hacker_id, name, and the total number of challenges created by each student. Sort your results by the total number of challenges in descending order. If more than one student created the same number of challenges, then sort the result by hacker_id. 
+  If more than one student created the same number of challenges and the count is less than the maximum number of challenges created, then exclude those students from the result.
+
+--SOLUTION 
+
+
+with cte as (
+    select hacker_id, count(*) as tot_challenges
+    from challenges as c 
+    group by hacker_id
+)
+
+,df as (
+    select max(tot_challenges) as max_challenge
+    from cte
+)
+
+select h.hacker_id, h.name, cte.tot_challenges
+from hackers as h 
+join cte on cte.hacker_id = h.hacker_id 
+where cte.tot_challenges = (select max_challenge from df) or
+cte.tot_challenges IN (
+        select tot_challenges
+        from cte
+        group by tot_challenges
+        having count(*) = 1 
+        )
+order by 3 desc, 1 asc 
